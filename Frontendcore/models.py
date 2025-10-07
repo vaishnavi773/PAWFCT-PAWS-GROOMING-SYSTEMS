@@ -62,3 +62,4 @@ class Booking(models.Model):
 
     def __str__(self):
         return f"{self.user} - {self.service.servicename} on {self.date} at {self.time_slot}"
+

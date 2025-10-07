@@ -77,7 +77,6 @@ def userlogout(request):
     return redirect("indexpage")
 
 
-# 🟠 Checkout Page (for Razorpay test mode)
 def checkout(request, service_id):
     service = get_object_or_404(serviceDB, id=service_id)
     amount_in_paise = int(service.price * 100)
@@ -93,12 +92,12 @@ def checkout(request, service_id):
 
     return render(request, "checkout_plan.html", {
         "plan": service.servicename,
-        "amount": amount_in_paise,
+        "amount_rupees": service.price,     # ✅ show this to user
+        "amount_paise": amount_in_paise,    # ✅ send this to Razorpay
         "order_id": order["id"],
         "razorpay_key": settings.RAZORPAY_KEY_ID,
         "service_id": service.id
     })
-
 
 @login_required(login_url='user_login_page')
 @require_POST
