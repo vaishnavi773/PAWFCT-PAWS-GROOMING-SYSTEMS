@@ -103,18 +103,18 @@
                     <a href="{% url 'indexpage' %}" class="nav-item nav-link">Home</a>
                     <a href="{% url 'about' %}" class="nav-item nav-link">About</a>
                     <a href="{% url 'service' %}" class="nav-item nav-link active">Service</a>
-                    <a href="price.html" class="nav-item nav-link">Price</a>
-                    <a href="booking.html" class="nav-item nav-link">Booking</a>
-                    <div class="nav-item dropdown">
+                    
+                    <a href="{% url 'my_bookings' %}" class="nav-item nav-link">My Booking</a>
+                    <!-- <div class="nav-item dropdown">
                         <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown">Pages</a>
                         <div class="dropdown-menu rounded-0 m-0">
                             <a href="blog.html" class="dropdown-item">Blog Grid</a>
                             <a href="single.html" class="dropdown-item">Blog Detail</a>
                         </div>
-                    </div>
-                    <a href="{% url 'contact' %}" class="nav-item nav-link">Contact</a>
+                    </div> -->
+                    <!-- <a href="{% url 'contact' %}" class="nav-item nav-link">Contact</a> -->
                 </div>
-                <a href="" class="btn btn-lg btn-primary px-3 d-none d-lg-block">Get Quote</a>
+                <!-- <a href="" class="btn btn-lg btn-primary px-3 d-none d-lg-block">Get Quote</a> -->
             </div>
         </nav>
     </div>
@@ -134,7 +134,7 @@
                 <div class="card border-0 h-100">
                     <div class="card-header position-relative border-0 p-0 mb-4">
                      {% if service.image %}
-    <img class="card-img-top service-img" src="{{ service.image.url }}" alt="{{ service.servicename }}">
+    <img class="card-img-top service-img" src="{{ service.image.url }}" alt="{{ service.servicename }}" width="400" height="300">
 {% else %}
     <img class="card-img-top service-img" src="{% static 'img/default-service.jpg' %}" alt="{{ service.servicename }}">
 {% endif %}
@@ -167,7 +167,7 @@
 
 
     <!-- Testimonial Start -->
-    <div class="container-fluid p-0 py-5">
+    <!-- <div class="container-fluid p-0 py-5">
         <div class="container p-0 pt-5">
             <div class="d-flex flex-column text-center mb-5">
                 <h4 class="text-secondary mb-3">Testimonial</h4>
@@ -216,7 +216,7 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> -->
     <!-- Testimonial End -->
 
 
