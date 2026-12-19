@@ -1,5 +1,7 @@
 #!/bin/sh
 # Start script for hosting (Gregale and similar). Not used on your own PC.
+# --preload loads Django once before the workers start, so all of them share
+# the same settings (including a generated secret key when none is set).
 #   sh start.sh release  -> runs before a new version goes live (PostgreSQL only)
 #   sh start.sh          -> starts the website
 set -e
@@ -26,4 +28,4 @@ if [ -z "$DATABASE_URL" ]; then
 fi
 
 exec gunicorn pawfect_paws_grooming_system.wsgi:application \
-    --bind "0.0.0.0:${PORT:-8000}" --workers 2 --access-logfile -
+    --bind "0.0.0.0:${PORT:-8000}" --workers 2 --preload --access-logfile -

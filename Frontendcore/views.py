@@ -45,6 +45,10 @@ def register_view(request):
         password = request.POST.get("password")
         re_password = request.POST.get("re_password")
 
+        if not (name and email and password):
+            messages.error(request, "Please fill in your name, email and password")
+            return redirect("register")
+
         if password != re_password:
             messages.error(request, "Passwords do not match")
             return redirect("register")

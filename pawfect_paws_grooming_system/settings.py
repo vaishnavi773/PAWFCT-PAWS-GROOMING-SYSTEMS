@@ -29,22 +29,39 @@ load_dotenv(BASE_DIR / ".env")
 # SECURITY WARNING: keep the secret key used in production secret!
 
 
+# A .env file means "my own PC". No .env means a server, so the defaults
+# below are the safe ones (debug off) when nothing is set there.
+_HAS_ENV_FILE = (BASE_DIR / ".env").exists()
+
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
-    raise ImproperlyConfigured(
-        "DJANGO_SECRET_KEY is not set. Copy .env.example to .env in the project folder and fill it in."
-    )
+    if _HAS_ENV_FILE:
+        raise ImproperlyConfigured(
+            "DJANGO_SECRET_KEY is not set. Copy .env.example to .env in the project folder and fill it in."
+        )
+    # Server without the variable: use a random key so the site still starts.
+    # Logins are signed out when the server restarts; set DJANGO_SECRET_KEY
+    # on the host to keep them.
+    import secrets
+    SECRET_KEY = secrets.token_urlsafe(50)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-# Local default is True; on the server set DJANGO_DEBUG=False in .env.
-DEBUG = os.environ.get("DJANGO_DEBUG", "True").strip().lower() in ("1", "true", "yes")
+# Default: on with a .env file (your PC), off without one (a server).
+DEBUG = os.environ.get("DJANGO_DEBUG", "True" if _HAS_ENV_FILE else "False").strip().lower() in ("1", "true", "yes")
 
 # Comma-separated, e.g. DJANGO_ALLOWED_HOSTS=yourname.pythonanywhere.com
+# On a server with nothing set, Gregale app addresses are allowed.
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if h.strip()]
+if not ALLOWED_HOSTS and not _HAS_ENV_FILE:
+    ALLOWED_HOSTS = [".gregale.app", ".gregale.dev"]
 if DEBUG:
     ALLOWED_HOSTS += ["localhost", "127.0.0.1"]
 
-CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS if h not in ("localhost", "127.0.0.1")]
+# ".example.com" in ALLOWED_HOSTS means any subdomain; CSRF writes that as "*.example.com".
+CSRF_TRUSTED_ORIGINS = [
+    "https://" + ("*" + h if h.startswith(".") else h)
+    for h in ALLOWED_HOSTS if h not in ("localhost", "127.0.0.1")
+]
 
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
