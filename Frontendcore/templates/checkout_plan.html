@@ -1,168 +1,95 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checkout - {{ plan }} Plan</title>
-    <style>
-        /* --- Reset & Base Styles --- */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
-        }
+{% extends 'base_site.html' %}
+{% block title %}Checkout - {{ site.business_name }}{% endblock %}
 
-        body {
-            background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        /* --- Checkout Container --- */
-        .checkout-container {
-            background: #fff;
-            padding: 40px 50px;
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            text-align: center;
-            max-width: 400px;
-            width: 90%;
-            animation: fadeIn 0.6s ease;
-        }
-
-        @keyframes fadeIn {
-            from {opacity: 0; transform: translateY(-10px);}
-            to {opacity: 1; transform: translateY(0);}
-        }
-
-        /* --- Heading --- */
-        .checkout-container h2 {
-            color: #333;
-            font-size: 1.8rem;
-            margin-bottom: 15px;
-        }
-
-        /* --- Paragraph --- */
-        .checkout-container p {
-            color: #666;
-            font-size: 1rem;
-            margin-bottom: 30px;
-        }
-
-        /* --- Buttons --- */
-        .btn {
-            display: inline-block;
-            padding: 12px 24px;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin: 8px;
-        }
-
-        .btn-pay {
-            background: #F37254;
-            color: #fff;
-        }
-
-        .btn-pay:hover {
-            background: #d95b40;
-            transform: scale(1.05);
-        }
-
-        .btn-cancel {
-            background: #ddd;
-            color: #333;
-        }
-
-        .btn-cancel:hover {
-            background: #ccc;
-            transform: scale(1.05);
-        }
-
-        /* --- Footer or Info --- */
-        .footer-text {
-            font-size: 0.9rem;
-            color: #888;
-            margin-top: 20px;
-        }
-
-        /* --- Responsive --- */
-        @media (max-width: 480px) {
-            .checkout-container {
-                padding: 30px 20px;
-            }
-
-            .checkout-container h2 {
-                font-size: 1.5rem;
-            }
-
-            .btn {
-                width: 100%;
-                margin: 10px 0;
-            }
-        }
-    </style>
-</head>
-<body>
-
-    <div class="checkout-container">
-        <h2>Checkout - {{ plan }} Plan</h2>
-        <p>Amount: ₹{{ amount_rupees|floatformat:2 }}</p>
-
-        <button id="rzp-button1" class="btn btn-pay">Pay with Razorpay</button>
-        <a href="{% url 'payment_failed' %}">
-            <button type="button" class="btn btn-cancel">Cancel</button>
-        </a>
-
-        <div class="footer-text">
-            Secure Payment • Powered by Razorpay
+{% block content %}
+<section class="pp-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                <div class="pp-pay-card">
+                    <div class="pp-pay-head">
+                        <small>Step 2 of 2 &middot; Payment</small>
+                        <h3>Confirm &amp; Pay</h3>
+                    </div>
+                    <div class="pp-pay-body">
+                        {% include 'partials/booking_summary.html' %}
+                        <div class="pp-total"><span>Amount payable</span><strong>₹{{ booking.amount|floatformat:2 }}</strong></div>
+                        <div class="pp-hold-note mb-3"><i class="far fa-clock mr-1"></i>
+                            Your slot is held until <strong>{{ booking.hold_expires_at|time:"h:i A" }}</strong>. Complete payment to confirm it.
+                        </div>
+                        {% if test_mode %}
+                        <div class="alert alert-warning small mb-3">
+                            <strong>Test mode</strong> &mdash; no real money is charged. Easiest: choose <strong>UPI</strong> and enter
+                            <code>success@razorpay</code>. For Net Banking, pick any bank and click <strong>Success</strong> on the
+                            test page that opens (allow pop-ups for this site).
+                        </div>
+                        {% endif %}
+                        <div id="pay-error" class="alert alert-danger d-none"></div>
+                        <button id="rzp-button" class="btn btn-primary btn-lg btn-block py-3">
+                            <i class="fa fa-lock mr-2"></i>Pay ₹{{ booking.amount|floatformat:2 }}
+                        </button>
+                        <form method="post" action="{% url 'cancel_booking' booking.id %}" class="text-center mt-3"
+                              onsubmit="return confirm('Cancel this booking and release the slot?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-link text-muted">Cancel booking</button>
+                        </form>
+                        <p class="pp-secure"><i class="fa fa-shield-alt mr-1"></i>Secure payment by Razorpay &middot; UPI, cards, net banking &amp; wallets</p>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
+</section>
+{% endblock %}
 
-    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-    <script>
-    document.getElementById('rzp-button1').onclick = function(e) {
-        e.preventDefault();
+{% block extra_js %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+(function () {
+    var payBtn = document.getElementById('rzp-button');
+    var errBox = document.getElementById('pay-error');
 
-        var options = {
-            "key": "{{ razorpay_key }}",
-            "amount": "{{ amount_paise }}",
-            "currency": "INR",
-            "name": "Pet Grooming",
-            "description": "{{ plan }} Plan Payment",
-            "order_id": "{{ order_id }}",
-            "theme": { "color": "#F37254" },
-            "handler": function(response){
-                fetch("{% url 'payment_success' %}", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "X-CSRFToken": "{{ csrf_token }}"
-                    },
-                    body: JSON.stringify({
-                        "service_id": "{{ service_id }}",
-                        "razorpay_payment_id": response.razorpay_payment_id,
-                        "razorpay_order_id": response.razorpay_order_id,
-                        "razorpay_signature": response.razorpay_signature
-                    })
-                }).then(res => res.text())
-                .then(html => {
-                    document.open();
-                    document.write(html);
-                    document.close();
-                });
-            }
-        };
+    function showError(msg) { errBox.textContent = msg; errBox.classList.remove('d-none'); }
 
-        var rzp1 = new Razorpay(options);
-        rzp1.open();
+    var options = {
+        key: "{{ razorpay_key }}",
+        amount: "{{ booking.amount_paise }}",
+        currency: "INR",
+        name: "{{ site.business_name|escapejs }}",
+        description: "{{ booking.service.servicename|escapejs }} - {{ booking.date|date:'d M' }}, {{ booking.time_slot }}",
+        order_id: "{{ order_id }}",
+        prefill: {
+            name: "{{ request.user.name|escapejs }}",
+            email: "{{ request.user.email|escapejs }}"
+        },
+        notes: { booking_id: "{{ booking.id }}" },
+        theme: { color: "#C2410C" },
+        handler: function (response) {
+            payBtn.disabled = true;
+            payBtn.innerHTML = '<span class="spinner-border spinner-border-sm mr-2"></span>Confirming your payment...';
+            fetch("{% url 'verify_payment' booking.id %}", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}" },
+                body: JSON.stringify(response)
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (data) { window.location.href = data.redirect || "{% url 'payment_failed' booking.id %}"; })
+            .catch(function () {
+                // Network hiccup after paying: the booking page re-checks with Razorpay
+                window.location.href = "{% url 'payment_success' booking.id %}";
+            });
+        },
+        modal: {
+            ondismiss: function () { showError("Payment window closed. Your slot is still held. Click Pay to try again."); }
+        }
     };
-    </script>
 
-</body>
-</html>
+    var rzp = new Razorpay(options);
+    rzp.on('payment.failed', function (resp) {
+        showError("Payment failed: " + (resp.error && resp.error.description ? resp.error.description : "please try again") +
+                  ". No money was taken. You can retry with another method.");
+    });
+    payBtn.addEventListener('click', function (e) { e.preventDefault(); errBox.classList.add('d-none'); rzp.open(); });
+})();
+</script>
+{% endblock %}

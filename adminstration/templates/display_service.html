@@ -11,14 +11,16 @@
     <tr>
         <th>SERVICE NAME</th>
         <th>DESCRIPTION</th>
+        <th>PRICE</th>
         <th>IMAGE</th>
     </tr>
 {% for i in ser %}
     <tr>
         <td>{{i.servicename}}</td>
         <td>{{i.description}}</td>
+        <td>{% if i.price %}₹{{ i.price }}{% else %}-{% endif %}</td>
         <td>
-            <img src="{{i.image.url}}" width="50px" height="50px" style="border-radius:30px">
+            {% if i.image %}<img src="{{i.image.url}}" width="50px" height="50px" style="border-radius:30px">{% endif %}
         </td>
         <td>
             <a href="{% url 'edit_ser' ser_id=i.id %}">

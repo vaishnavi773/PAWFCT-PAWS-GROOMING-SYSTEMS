@@ -1,53 +1,29 @@
-{% load static %}
+{% extends 'base_site.html' %}
+{% block title %}Booking Confirmed - {{ site.business_name }}{% endblock %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Payment Success</title>
-  <link rel="stylesheet" href="{% static 'css/style.css' %}">
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      text-align: center;
-      background: #f9f9f9;
-      color: #333;
-    }
-    .success-container {
-      max-width: 600px;
-      margin: 80px auto;
-      padding: 40px;
-      background: #fff;
-      border-radius: 15px;
-      box-shadow: 0px 4px 15px rgba(0,0,0,0.1);
-    }
-    .success-icon {
-      font-size: 70px;
-      color: #28a745;
-    }
-    .btn-home {
-      margin-top: 20px;
-      display: inline-block;
-      padding: 12px 25px;
-      background: #28a745;
-      color: #fff;
-      text-decoration: none;
-      border-radius: 8px;
-      transition: 0.3s;
-    }
-    .btn-home:hover {
-      background: #218838;
-    }
-  </style>
-</head>
-<body>
-  <div class="success-container">
-    <div class="success-icon">✅</div>
-    <h1>Payment Successful!</h1>
-    <p>Thank you for booking with <strong>PetLover</strong>.  
-    We’ve received your payment successfully.</p>
-    <a href="{% url 'indexpage' %}" class="btn-home">Back to Home</a>
-  </div>
-</body>
-</html>
+{% block content %}
+<section class="pp-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                <div class="pp-pay-card">
+                    <div class="pp-pay-body text-center pt-5">
+                        <div class="pp-result-icon ok"><i class="fa fa-check"></i></div>
+                        <h2 class="mb-1">Booking Confirmed!</h2>
+                        <p class="mb-4">Thank you{% if request.user.name %}, {{ request.user.name }}{% endif %}. We've received your payment of
+                            <strong class="text-dark">₹{{ booking.amount|floatformat:2 }}</strong>. See you and {{ booking.pet_name }} soon!</p>
+                        <div class="text-left">
+                            {% include 'partials/booking_summary.html' %}
+                        </div>
+                        {% if site.address %}<p class="small"><i class="fa fa-map-marker-alt text-primary mr-1"></i>{{ site.address }}</p>{% endif %}
+                        <div class="d-flex flex-wrap justify-content-center no-print" style="gap:.6rem;">
+                            <a href="{% url 'my_bookings' %}" class="btn btn-primary px-4">My Bookings</a>
+                            <button type="button" class="btn btn-outline-primary px-4" onclick="window.print()"><i class="fa fa-print mr-1"></i>Print Receipt</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

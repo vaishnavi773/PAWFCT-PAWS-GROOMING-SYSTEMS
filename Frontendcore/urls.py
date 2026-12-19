@@ -13,11 +13,13 @@ urlpatterns = [
     path('contact/', views.contact, name='contact'),
     path('price/', views.price, name='price'),
     path('pet/<int:service_id>/', views.pet, name='pet'),
-    path('checkout/<int:service_id>/', views.checkout, name='checkout'),
+    path('checkout/<int:booking_id>/', views.checkout, name='checkout'),
+    path('verify-payment/<int:booking_id>/', views.verify_payment, name='verify_payment'),
+    path('cancel-booking/<int:booking_id>/', views.cancel_booking, name='cancel_booking'),
     path('save-booking/<int:service_id>/', views.save_booking, name='save_booking'),
     path('my-bookings/', views.my_bookings, name='my_bookings'),
-    path('payment-success/', views.payment_success, name='payment_success'),
-    path('payment-failed/', views.payment_failed, name='payment_failed'),
+    path('payment-success/<int:booking_id>/', views.payment_success, name='payment_success'),
+    path('payment-failed/<int:booking_id>/', views.payment_failed, name='payment_failed'),
    path('booked-slots/<int:service_id>/', views.booked_slots, name='booked_slots'),
 
 ]

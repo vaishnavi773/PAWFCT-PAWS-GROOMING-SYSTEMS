@@ -1,0 +1,29 @@
+{% extends 'index.html' %}
+{% block content %}
+<div class="col-12 grid-margin stretch-card">
+  <div class="card">
+    <div class="card-body">
+      <h4 class="card-title">Website Details</h4>
+      <p class="card-description">
+        These details appear across the website (header, footer, home page and contact page). Leave a field blank to hide it.
+        Images are optional: built-in photos are used until you upload your own.
+      </p>
+      <form method="post" action="{% url 'site_settings' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if form.errors %}<div class="alert alert-danger">Please correct the errors below.</div>{% endif %}
+        {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {% if field.value and field.value.url %}<div class="mb-2"><img src="{{ field.value.url }}" alt="" style="max-height:90px;border-radius:8px;"></div>{% endif %}
+          {{ field }}
+          {% if field.help_text %}<small class="form-text text-muted">{{ field.help_text }}</small>{% endif %}
+          {% for err in field.errors %}<small class="text-danger d-block">{{ err }}</small>{% endfor %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary mr-2">Save</button>
+        <a href="{% url 'indexpage' %}" target="_blank" class="btn btn-light">View website</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'index.html' %}
+{% block content %}
+<div class="col-12 grid-margin stretch-card">
+  <div class="card">
+    <div class="card-body">
+      <h4 class="card-title">Gallery Photos</h4>
+      <p class="card-description">Photos shown in the Gallery section of the home page. Until you add any, built-in sample photos are shown.</p>
+      <form method="post" action="{% url 'gallery' %}" enctype="multipart/form-data" class="mb-4">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<small class="form-text text-muted">{{ field.help_text }}</small>{% endif %}
+          {% for err in field.errors %}<small class="text-danger d-block">{{ err }}</small>{% endfor %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Upload Photo</button>
+      </form>
+
+      <div class="row">
+        {% for photo in photos %}
+        <div class="col-md-3 col-6 mb-4 text-center">
+          <img src="{{ photo.image.url }}" alt="" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;">
+          <div class="small mt-1">{{ photo.caption|default:"(no caption)" }} &middot; order {{ photo.order }}</div>
+          <form method="post" action="{% url 'delete_gallery_image' photo.id %}" onsubmit="return confirm('Remove this photo?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-danger mt-1">Remove</button>
+          </form>
+        </div>
+        {% empty %}
+        <div class="col-12"><p class="text-muted">No photos uploaded yet.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

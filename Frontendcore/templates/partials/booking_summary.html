@@ -1,0 +1,9 @@
+<table class="pp-summary">
+    <tr><td>Service</td><td>{{ booking.service.servicename }}</td></tr>
+    <tr><td>Pet</td><td>{{ booking.pet_name }}{% if booking.pet_type %} ({{ booking.pet_type }}{% if booking.breed %}, {{ booking.breed }}{% endif %}){% endif %}</td></tr>
+    <tr><td>Date</td><td>{{ booking.date|date:"D, d M Y" }}</td></tr>
+    <tr><td>Time slot</td><td>{{ booking.time_slot }}</td></tr>
+    <tr><td>Booking ID</td><td>#{{ booking.id }}</td></tr>
+    {% if booking.razorpay_payment_id %}<tr><td>Payment ID</td><td>{{ booking.razorpay_payment_id }}</td></tr>{% endif %}
+    {% if booking.paid_at %}<tr><td>Paid on</td><td>{{ booking.paid_at|date:"d M Y, h:i A" }}</td></tr>{% endif %}
+</table>

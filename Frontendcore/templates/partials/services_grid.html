@@ -1,0 +1,27 @@
+{% load static %}
+<div class="row justify-content-center">
+    {% for service in services %}
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="pp-service-card">
+            <div class="pp-service-img">
+                <img src="{% if service.image %}{{ service.image.url }}{% else %}{% static 'img/default-service.jpg' %}{% endif %}"
+                     alt="{{ service.servicename }}" loading="lazy"
+                     onerror="this.onerror=null;this.src='{% static 'img/default-service.jpg' %}';">
+                {% if service.price %}<span class="pp-price-tag">₹{{ service.price|floatformat:"-2" }}</span>{% endif %}
+            </div>
+            <div class="pp-service-body">
+                <h4>{{ service.servicename }}</h4>
+                <p>{{ service.description|truncatewords:22 }}</p>
+                <a href="{% url 'pet' service.id %}" class="btn btn-primary btn-block py-2">Book Now <i class="fa fa-arrow-right ml-1"></i></a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="pp-empty">
+            <h5 class="mb-2">Services coming soon</h5>
+            <p class="m-0">{% if site.phone %}Call us on <a href="tel:{{ site.phone_link }}">{{ site.phone }}</a> to book in the meantime.{% else %}Please check back shortly.{% endif %}</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>

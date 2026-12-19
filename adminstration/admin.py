@@ -1,3 +1,7 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import serviceDB, SiteSettings, GalleryImage
+
+admin.site.register(serviceDB)
+admin.site.register(SiteSettings)
+admin.site.register(GalleryImage)

@@ -48,6 +48,15 @@ class registrationdb(models.Model):
 
 
 class Booking(models.Model):
+    PENDING = "Pending Payment"
+    CONFIRMED = "Confirmed"
+    CANCELLED = "Cancelled"
+    FAILED = "Payment Failed"
+    STATUS_CHOICES = [(PENDING, PENDING), (CONFIRMED, CONFIRMED), (CANCELLED, CANCELLED), (FAILED, FAILED)]
+
+    # A pending booking holds its slot for this long while the customer pays.
+    HOLD_MINUTES = 15
+
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     service = models.ForeignKey('adminstration.serviceDB', on_delete=models.CASCADE)
     pet_name = models.CharField(max_length=100)
@@ -57,9 +66,44 @@ class Booking(models.Model):
     age = models.CharField(max_length=20, null=True, blank=True)
     date = models.DateField()
     time_slot = models.CharField(max_length=20)
-    status = models.CharField(max_length=20, default="Booked")
+    status = models.CharField(max_length=20, default=PENDING, choices=STATUS_CHOICES)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    # Payment
+    amount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    razorpay_order_id = models.CharField(max_length=100, blank=True)
+    razorpay_payment_id = models.CharField(max_length=100, blank=True)
+    razorpay_signature = models.CharField(max_length=255, blank=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
 
     def __str__(self):
         return f"{self.user} - {self.service.servicename} on {self.date} at {self.time_slot}"
 
+    @classmethod
+    def hold_cutoff(cls):
+        return timezone.now() - timezone.timedelta(minutes=cls.HOLD_MINUTES)
+
+    @classmethod
+    def active(cls):
+        """Bookings that occupy their slot: confirmed ones, plus pending ones still inside the hold window."""
+        return (cls.objects.exclude(status__in=[cls.CANCELLED, cls.FAILED])
+                .exclude(status=cls.PENDING, created_at__lt=cls.hold_cutoff()))
+
+    @property
+    def is_pending(self):
+        return self.status == self.PENDING
+
+    @property
+    def is_hold_expired(self):
+        return self.is_pending and self.created_at < self.hold_cutoff()
+
+    @property
+    def hold_expires_at(self):
+        return self.created_at + timezone.timedelta(minutes=self.HOLD_MINUTES)
+
+    @property
+    def amount_paise(self):
+        return int(self.amount * 100) if self.amount is not None else 0

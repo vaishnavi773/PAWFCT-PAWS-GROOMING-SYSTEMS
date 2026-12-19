@@ -1,53 +1,35 @@
-{% load static %}
+{% extends 'base_site.html' %}
+{% block title %}Payment Not Completed - {{ site.business_name }}{% endblock %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Payment Cancelled</title>
-  <link rel="stylesheet" href="{% static 'css/style.css' %}">
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      text-align: center;
-      background: #f9f9f9;
-      color: #333;
-    }
-    .cancel-container {
-      max-width: 600px;
-      margin: 80px auto;
-      padding: 40px;
-      background: #fff;
-      border-radius: 15px;
-      box-shadow: 0px 4px 15px rgba(0,0,0,0.1);
-    }
-    .cancel-icon {
-      font-size: 70px;
-      color: #dc3545;
-    }
-    .btn-retry {
-      margin-top: 20px;
-      display: inline-block;
-      padding: 12px 25px;
-      background: #dc3545;
-      color: #fff;
-      text-decoration: none;
-      border-radius: 8px;
-      transition: 0.3s;
-    }
-    .btn-retry:hover {
-      background: #c82333;
-    }
-  </style>
-</head>
-<body>
-  <div class="cancel-container">
-    <div class="cancel-icon">❌</div>
-    <h1>Payment Cancelled</h1>
-    <p>Your booking was not completed.  
-    Please try again or contact support if the issue persists.</p>
-    <a href="{% url 'indexpage' %}" class="btn-retry">Try Again</a>
-  </div>
-</body>
-</html>
+{% block content %}
+<section class="pp-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                <div class="pp-pay-card">
+                    <div class="pp-pay-body text-center pt-5">
+                        <div class="pp-result-icon bad"><i class="fa fa-times"></i></div>
+                        <h2 class="mb-2">Payment Not Completed</h2>
+                        {% if error %}<p class="text-danger">{{ error }}</p>{% endif %}
+                        {% if booking.is_pending and not booking.is_hold_expired %}
+                            <p>Your booking is not confirmed yet. If any money was deducted, it will be confirmed automatically
+                               or refunded by your bank. Your slot is held until <strong>{{ booking.hold_expires_at|time:"h:i A" }}</strong>.</p>
+                            <div class="d-flex flex-wrap justify-content-center mt-4" style="gap:.6rem;">
+                                <a href="{% url 'checkout' booking.id %}" class="btn btn-primary px-4">Try Again</a>
+                                <a href="{% url 'my_bookings' %}" class="btn btn-outline-primary px-4">My Bookings</a>
+                            </div>
+                        {% else %}
+                            <p>This booking was not paid{% if booking.status == 'Cancelled' %} and has been cancelled{% endif %}. The slot has been released.</p>
+                            <div class="d-flex flex-wrap justify-content-center mt-4" style="gap:.6rem;">
+                                <a href="{% url 'pet' booking.service_id %}" class="btn btn-primary px-4">Book Again</a>
+                                <a href="{% url 'indexpage' %}" class="btn btn-outline-primary px-4">Home</a>
+                            </div>
+                        {% endif %}
+                        {% if site.phone %}<p class="small mt-4 mb-0">Need help? Call us on <a href="tel:{{ site.phone_link }}">{{ site.phone }}</a></p>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
