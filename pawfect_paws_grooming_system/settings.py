@@ -66,6 +66,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # Serves CSS/JS/images when DEBUG is off (on the live server).
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -99,12 +101,28 @@ WSGI_APPLICATION = 'pawfect_paws_grooming_system.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+# Locally: SQLite (db.sqlite3). On a host such as Gregale: PostgreSQL from
+# DATABASE_URL. The release step gets MIGRATION_DATABASE_URL, a connection that
+# is allowed to change tables, so migrations use it when it is present.
+_db_url = os.environ.get("MIGRATION_DATABASE_URL") or os.environ.get("DATABASE_URL")
+if _db_url:
+    import dj_database_url
+    DATABASES = {"default": dj_database_url.parse(_db_url, conn_max_age=0)}
+    # Hosted Postgres sits behind a connection pooler in transaction mode.
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+else:
+    # On a server whose app folder is read-only, SQLite goes to the temp folder
+    # instead. That is a demo only: its data is lost when the server restarts.
+    _sqlite_path = BASE_DIR / 'db.sqlite3'
+    if not os.access(BASE_DIR, os.W_OK):
+        import tempfile
+        _sqlite_path = Path(tempfile.gettempdir()) / 'db.sqlite3'
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': _sqlite_path,
+        }
     }
-}
 
 
 # Password validation
@@ -144,6 +162,10 @@ USE_TZ = True
 STATIC_URL = '/static/'
 # App static files live in <app>/static/ and are found automatically.
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# WhiteNoise serves files straight from each app's static/ folder, so the
+# server does not need to run collectstatic (its app folder is read-only).
+WHITENOISE_USE_FINDERS = True
+WHITENOISE_AUTOREFRESH = DEBUG
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 

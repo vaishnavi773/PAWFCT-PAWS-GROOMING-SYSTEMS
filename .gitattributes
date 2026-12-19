@@ -1,0 +1,3 @@
+# Linux servers need LF line endings in these
+*.sh text eol=lf
+Procfile text eol=lf

@@ -19,7 +19,9 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 from django.urls import path, include
+from django.urls import re_path
 from django.views.generic import RedirectView
+from django.views.static import serve
 
 
 urlpatterns = [
@@ -31,6 +33,11 @@ urlpatterns = [
 ]
 
 urlpatterns += staticfiles_urlpatterns()
-# Serve media files (uploads) during development
+# Serve media files (service photos, uploads). static() only works with DEBUG on,
+# so on the live server the same folder is served through Django's serve view.
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+else:
+    urlpatterns += [
+        re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
+    ]
