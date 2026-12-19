@@ -1,0 +1,36 @@
+name: Django CI
+
+on:
+  push:
+    branches: [ "VAISH" ]
+  pull_request:
+    branches: [ "VAISH" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Throwaway values for CI only; real keys live in your local .env
+      DJANGO_SECRET_KEY: ci-only-not-a-real-secret
+      RAZORPAY_KEY_ID: rzp_test_ci
+      RAZORPAY_KEY_SECRET: ci
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+        cache: pip
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    - name: Django system checks
+      run: python manage.py check
+    - name: Check models and migrations match
+      run: python manage.py makemigrations --check --dry-run
+    - name: Run migrations on a fresh database
+      run: python manage.py migrate --noinput
+    - name: Run tests
+      run: python manage.py test
